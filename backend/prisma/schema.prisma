@@ -1,0 +1,332 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectCategory {
+  DATA_SCIENCE
+  MACHINE_LEARNING
+  WEB_DEVELOPMENT
+  INFORMATION_SYSTEMS
+  RESEARCH
+  DATA_ANALYTICS
+}
+
+enum ProjectStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  MAINTAINED
+  ARCHIVED
+}
+
+enum PublishState {
+  DRAFT
+  PUBLISHED
+}
+
+enum Proficiency {
+  BASIC
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum MediaPurpose {
+  PROJECT_THUMBNAIL
+  PROJECT_SCREENSHOT
+  PROFILE_PICTURE
+  CV
+  CERTIFICATE
+}
+
+enum StorageProvider {
+  CLOUDINARY
+  LOCAL
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  NOT_CONFIGURED
+}
+
+model AdminUser {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  name          String
+  passwordHash  String
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+}
+
+/// One row per issued refresh token. Tokens from one login share a sessionId.
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  sessionId String    @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  /// Set when exchanged for a newer token.
+  rotatedAt DateTime?
+  /// Set on logout, password change or detected reuse.
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([sessionId])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model MediaAsset {
+  id               String          @id @default(uuid()) @db.Uuid
+  provider         StorageProvider
+  publicId         String          @unique
+  resourceType     String
+  url              String
+  mimeType         String
+  bytes            Int
+  width            Int?
+  height           Int?
+  originalName     String
+  purpose          MediaPurpose
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  profilePhoto     Profile?        @relation("ProfilePhoto")
+  profileCv        Profile?        @relation("ProfileCv")
+  projectThumbnail Project?
+  projectImage     ProjectImage?
+  certification    Certification?
+
+  @@index([createdAt])
+}
+
+/// Single row (id = 1).
+model Profile {
+  id          Int         @id @default(1)
+  fullName    String
+  titles      String[]
+  summary     String
+  about       String
+  highlights  String[]
+  email       String
+  phone       String?
+  altPhone    String?
+  whatsapp    String?
+  location    String?
+  githubUrl   String?
+  linkedinUrl String?
+  photoId     String?     @unique @db.Uuid
+  photo       MediaAsset? @relation("ProfilePhoto", fields: [photoId], references: [id], onDelete: SetNull)
+  cvId        String?     @unique @db.Uuid
+  cv          MediaAsset? @relation("ProfileCv", fields: [cvId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+/// Single row (id = 1).
+model SiteSetting {
+  id                Int       @id @default(1)
+  siteTitle         String
+  seoTitle          String
+  seoDescription    String
+  accentColor       String    @default("#1d4ed8")
+  defaultTheme      ThemeMode @default(LIGHT)
+  allowThemeToggle  Boolean   @default(true)
+  heroGreeting      String?
+  heroHeading       String?
+  heroText          String?
+  /// Where contact form notifications go. Falls back to the profile email.
+  notificationEmail String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model Project {
+  id               String              @id @default(uuid()) @db.Uuid
+  slug             String              @unique
+  title            String
+  shortDescription String
+  description      String
+  role             String?
+  organization     String?
+  period           String?
+  objectives       String[]
+  features         String[]
+  implementation   String?
+  category         ProjectCategory
+  status           ProjectStatus?
+  publishState     PublishState        @default(DRAFT)
+  featured         Boolean             @default(false)
+  sortOrder        Int                 @default(0)
+  projectDate      DateTime?           @db.Date
+  githubUrl        String?
+  demoUrl          String?
+  docsUrl          String?
+  thumbnailId      String?             @unique @db.Uuid
+  thumbnail        MediaAsset?         @relation(fields: [thumbnailId], references: [id], onDelete: SetNull)
+  images           ProjectImage[]
+  technologies     ProjectTechnology[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([publishState, sortOrder])
+  @@index([category])
+  @@index([featured])
+}
+
+model ProjectImage {
+  id        String     @id @default(uuid()) @db.Uuid
+  projectId String     @db.Uuid
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assetId   String     @unique @db.Uuid
+  asset     MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  caption   String?
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([projectId, sortOrder])
+}
+
+model Technology {
+  id        String              @id @default(uuid()) @db.Uuid
+  name      String              @unique
+  slug      String              @unique
+  projects  ProjectTechnology[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+model ProjectTechnology {
+  projectId    String     @db.Uuid
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  technologyId String     @db.Uuid
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  sortOrder    Int        @default(0)
+
+  @@id([projectId, technologyId])
+  @@index([technologyId])
+}
+
+model SkillCategory {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  icon      String?
+  sortOrder Int      @default(0)
+  skills    Skill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String
+  proficiency Proficiency?
+  sortOrder   Int           @default(0)
+  categoryId  String        @db.Uuid
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([categoryId, name])
+  @@index([categoryId, sortOrder])
+}
+
+model Experience {
+  id               String    @id @default(uuid()) @db.Uuid
+  title            String
+  organization     String
+  department       String?
+  location         String?
+  startDate        DateTime  @db.Date
+  /// Null means the role is current.
+  endDate          DateTime? @db.Date
+  description      String?
+  responsibilities String[]
+  sortOrder        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Research {
+  id               String   @id @default(uuid()) @db.Uuid
+  title            String
+  role             String
+  level            String?
+  period           String?
+  description      String?
+  responsibilities String[]
+  url              String?
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Education {
+  id            String   @id @default(uuid()) @db.Uuid
+  qualification String
+  institution   String
+  location      String?
+  startYear     Int
+  endYear       Int?
+  note          String?
+  description   String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Certification {
+  id            String      @id @default(uuid()) @db.Uuid
+  title         String
+  issuer        String?
+  issueDate     DateTime?   @db.Date
+  description   String?
+  credentialUrl String?
+  assetId       String?     @unique @db.Uuid
+  asset         MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([sortOrder])
+}
+
+model ContactMessage {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String
+  email       String
+  subject     String
+  message     String
+  isRead      Boolean     @default(false)
+  isArchived  Boolean     @default(false)
+  emailStatus EmailStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([isArchived, isRead, createdAt])
+}

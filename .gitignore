@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.next/
+coverage/
+.npm-cache/
+*.log
+.env
+.env.*
+!.env.example
+.dev-pg/
