@@ -4,6 +4,7 @@
     "backend": {
       "root": "backend",
       "framework": "nestjs",
+      "entrypoint": "server.mjs",
       "buildCommand": "npm run vercel-build",
       "devCommand": "npm run dev"
     },
