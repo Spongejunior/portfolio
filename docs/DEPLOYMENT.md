@@ -32,7 +32,7 @@ Import the repository and leave the root directory as the repository root, so Ve
 | `JWT_ACCESS_SECRET`, `REVALIDATE_SECRET` | Two new random values. Do not reuse the local ones. |
 | `CLOUDINARY_*` (three), `RESEND_API_KEY` | From steps 3 and 4 |
 
-Do not set `BACKEND_URL` or `FRONTEND_INTERNAL_URL`: Vercel fills them in from the bindings in `vercel.json`. `FRONTEND_URL`, `SITE_URL` and `TRUST_PROXY_HOPS` have working defaults on Vercel, as long as its system environment variables are exposed to the project (a project setting).
+Do not set `BACKEND_URL`: Vercel fills it in from the binding in `vercel.json`. `FRONTEND_URL`, `SITE_URL` and `TRUST_PROXY_HOPS` have working defaults on Vercel, as long as its system environment variables are exposed to the project (a project setting).
 
 Production deployments run the database migrations. Preview deployments do not, but they use whichever database their variables point to. Give previews their own Neon branch, or they will edit live content.
 

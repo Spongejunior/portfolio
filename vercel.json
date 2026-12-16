@@ -5,10 +5,7 @@
       "root": "backend",
       "framework": "nestjs",
       "buildCommand": "npm run vercel-build",
-      "devCommand": "npm run dev",
-      "bindings": [
-        { "type": "service", "service": "frontend", "format": "url", "env": "FRONTEND_INTERNAL_URL" }
-      ]
+      "devCommand": "npm run dev"
     },
     "frontend": {
       "root": "frontend",
