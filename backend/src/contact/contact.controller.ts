@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../common/rate-limit.js';
 import { Public } from '../auth/auth.decorators.js';
 import { ContactDto, MessageQueryDto, UpdateMessageDto } from './contact.dto.js';
 import { ContactService } from './contact.service.js';
@@ -13,7 +13,7 @@ export class ContactController {
 
   @Post()
   @HttpCode(202)
-  @Throttle({ default: { limit: 5, ttl: 60 * 60_000 } })
+  @RateLimit({ limit: 5, ttl: 60 * 60_000 })
   async submit(@Body() dto: ContactDto) {
     await this.contact.submit(dto);
     return { message: 'Thank you. Your message has been sent.' };

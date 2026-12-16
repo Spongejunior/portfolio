@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { RateLimitGuard } from '../common/rate-limit.js';
 import { ENV } from '../config/env.token.js';
 import type { Env } from '../config/env.js';
 import { AdminGuard } from './admin.guard.js';
@@ -25,7 +25,7 @@ import { OriginGuard } from './origin.guard.js';
   providers: [
     AuthService,
     // Global guards run in this order.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_GUARD, useClass: AdminGuard },
   ],

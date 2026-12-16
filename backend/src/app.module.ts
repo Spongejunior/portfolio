@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { CertificationsModule } from './certifications/certifications.module.js';
 import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
@@ -24,7 +23,6 @@ import { TechnologiesModule } from './technologies/technologies.module.js';
   imports: [
     AppConfigModule,
     PrismaModule,
-    ThrottlerModule.forRoot([{ limit: 300, ttl: 60_000 }]),
     AuthModule,
     MediaModule,
     ProfileModule,

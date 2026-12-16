@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { RateLimit } from '../common/rate-limit.js';
 import type { CookieOptions, Request, Response } from 'express';
 import { ENV } from '../config/env.token.js';
 import type { Env } from '../config/env.js';
@@ -21,7 +21,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @RateLimit({ limit: 5, ttl: 60_000 })
   @Post('login')
   @HttpCode(204)
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response): Promise<void> {
@@ -29,7 +29,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @RateLimit({ limit: 30, ttl: 60_000 })
   @Post('refresh')
   @HttpCode(204)
   async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response): Promise<void> {
@@ -50,7 +50,7 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @RateLimit({ limit: 5, ttl: 60_000 })
   @Post('change-password')
   @HttpCode(204)
   async changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto): Promise<void> {
