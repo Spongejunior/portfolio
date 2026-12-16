@@ -20,6 +20,8 @@ const contentSecurityPolicy = [
 const config: NextConfig = {
   output: process.env.DOCKER_BUILD ? 'standalone' : undefined,
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: { root: import.meta.dirname },
   images: {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],

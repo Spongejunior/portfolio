@@ -40,7 +40,8 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     return parsed;
   };
 
-  const nodeEnv = text('NODE_ENV') ?? 'development';
+  // A hosted deployment must never fall back to development settings such as insecure cookies.
+  const nodeEnv = text('NODE_ENV') ?? (text('VERCEL') ? 'production' : 'development');
   if (!['development', 'production', 'test'].includes(nodeEnv)) {
     errors.push('NODE_ENV must be development, production or test');
   }
