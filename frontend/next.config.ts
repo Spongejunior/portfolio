@@ -8,7 +8,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
   "font-src 'self'",
   `connect-src 'self'${development ? ' ws:' : ''}`,
   "object-src 'none'",
@@ -24,7 +24,7 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   turbopack: { root: import.meta.dirname },
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   // The browser only ever talks to this origin, which keeps the admin cookies first-party.
   // On Vercel there is no BACKEND_URL during the build: vercel.json sends /api to the backend instead.

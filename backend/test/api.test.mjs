@@ -195,8 +195,8 @@ test('uploads are checked by content, purpose and size', async () => {
   assert.equal((await send('PROFILE_PICTURE', Buffer.from('<script>'), 'x.jpg')).status, 400);
   assert.equal((await send('CV', PNG, 'cv.pdf')).status, 400);
   assert.equal((await send('PROFILE_PICTURE', PDF, 'a.png')).status, 400);
-  assert.equal((await send('PROFILE_PICTURE', Buffer.concat([PNG, Buffer.alloc(6 * 1024 * 1024)]), 'a.png')).status, 400);
-  assert.equal((await send('CV', Buffer.concat([PDF, Buffer.alloc(11 * 1024 * 1024)]), 'a.pdf')).status, 413);
+  assert.equal((await send('PROFILE_PICTURE', Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024)]), 'a.png')).status, 413);
+  assert.equal((await send('CV', Buffer.concat([PDF, Buffer.alloc(5 * 1024 * 1024)]), 'a.pdf')).status, 413);
   assert.equal(await fileStatus('/api/files/..%2F.env'), 404);
 });
 

@@ -12,9 +12,9 @@ Push the `PORTFOLIO` folder to a repository. `.env` files are ignored by Git; ch
 
 Create a project and copy two connection strings: the pooled one for `DATABASE_URL`, and the direct one for `DIRECT_DATABASE_URL`, which migrations use. If you add Neon through Vercel's Storage tab instead, both connections are set for you and you can skip these two variables.
 
-## 3. Cloudinary
+## 3. File storage (Vercel Blob)
 
-Copy the cloud name, API key and API secret. Free accounts may block PDF delivery: in Settings → Security, allow delivery of PDF and ZIP files, or the CV and PDF certificates will not open.
+Once the Vercel project exists (step 5), open its Storage tab, create a Blob store with **public** access and connect it to the Production environment. Vercel then sets `BLOB_READ_WRITE_TOKEN`. Redeploy afterwards. Uploaded files can be opened by anyone who has their address.
 
 ## 4. Email (Resend)
 
@@ -30,7 +30,7 @@ Import the repository and leave the root directory as the repository root, so Ve
 |---|---|
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | From Neon |
 | `JWT_ACCESS_SECRET`, `REVALIDATE_SECRET` | Two new random values. Do not reuse the local ones. |
-| `CLOUDINARY_*` (three), `RESEND_API_KEY` | From steps 3 and 4 |
+| `RESEND_API_KEY` | From step 4 |
 
 Do not set `BACKEND_URL`: Vercel fills it in from the binding in `vercel.json`. `FRONTEND_URL`, `SITE_URL` and `TRUST_PROXY_HOPS` have working defaults on Vercel, as long as its system environment variables are exposed to the project (a project setting).
 
@@ -66,7 +66,7 @@ Close that terminal afterwards, so later commands do not touch the live database
 ## Running it
 
 - **Logs:** the backend logs failed sign-ins, email failures and unexpected errors with stack traces. Visitors only see a general message.
-- **Uploads:** Vercel accepts requests up to 4.5 MB, so larger files are refused even though the admin allows PDFs up to 10 MB.
+- **Uploads** are limited to 4 MB, because Vercel refuses requests over 4.5 MB.
 - **Rate limits** are counted separately in each running copy of the API, so they are looser than on a single server.
 - **Database changes:** edit `prisma/schema.prisma`, run `npm run db:migrate -- --name what_changed` locally, and commit the new migration. The next production deployment applies it.
 - **Backups:** check what your Neon plan keeps, and take your own `pg_dump` before large changes.

@@ -18,7 +18,7 @@ Sign in at `/admin`. Saved changes appear on the website straight away.
 | Leave a skill's proficiency empty | Only the skill's name |
 | Use **Change order** | Items in that order |
 
-- Files upload when you press **Save**. Images can be 5 MB (JPG, PNG, WebP, AVIF) and PDFs 10 MB.
+- Files upload when you press **Save**. Images (JPG, PNG, WebP, AVIF) and PDFs can be up to 4 MB each.
 - Replacing or removing a file deletes the old one for good. So does deleting a record.
 - Changing a project's **web address name** breaks links people already have.
 

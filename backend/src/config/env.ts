@@ -8,9 +8,7 @@ export interface Env {
   REVALIDATE_URL: string;
   TRUST_PROXY_HOPS: number;
   ENABLE_SWAGGER: boolean;
-  CLOUDINARY_CLOUD_NAME?: string;
-  CLOUDINARY_API_KEY?: string;
-  CLOUDINARY_API_SECRET?: string;
+  BLOB_READ_WRITE_TOKEN?: string;
   RESEND_API_KEY?: string;
   SMTP_HOST?: string;
   SMTP_PORT: number;
@@ -65,11 +63,6 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     }
   }
 
-  const cloudinary = ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'].map(text);
-  if (cloudinary.some(Boolean) && !cloudinary.every(Boolean)) {
-    errors.push('Set all three CLOUDINARY_* values, or none of them');
-  }
-
   const env: Env = {
     NODE_ENV: nodeEnv as Env['NODE_ENV'],
     PORT: integer('PORT', 4000),
@@ -82,9 +75,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     // Vercel puts exactly one proxy in front of the API.
     TRUST_PROXY_HOPS: integer('TRUST_PROXY_HOPS', vercelUrls.length ? 1 : 0),
     ENABLE_SWAGGER: text('ENABLE_SWAGGER') ? text('ENABLE_SWAGGER') === 'true' : !production,
-    CLOUDINARY_CLOUD_NAME: cloudinary[0],
-    CLOUDINARY_API_KEY: cloudinary[1],
-    CLOUDINARY_API_SECRET: cloudinary[2],
+    BLOB_READ_WRITE_TOKEN: text('BLOB_READ_WRITE_TOKEN'),
     RESEND_API_KEY: text('RESEND_API_KEY'),
     SMTP_HOST: text('SMTP_HOST'),
     SMTP_PORT: integer('SMTP_PORT', 465),

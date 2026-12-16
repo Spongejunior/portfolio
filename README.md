@@ -37,7 +37,7 @@ You need Node.js 22.18 or newer (or 24) and PostgreSQL.
 
 Open http://localhost:3000. The admin area is at http://localhost:3000/admin. Your sign-in details are `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`.
 
-Until Cloudinary keys are set, uploads are stored in `backend/uploads`. This is for development only.
+On your computer, uploads are stored in `backend/uploads`. The live site stores them in Vercel Blob.
 
 ## Tests
 

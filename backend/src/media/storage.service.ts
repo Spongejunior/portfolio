@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
-import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import { del, put } from '@vercel/blob';
+import { imageSize } from 'image-size';
 import { ENV } from '../config/env.token.js';
 import type { Env } from '../config/env.js';
 import { StorageProvider } from '../generated/prisma/client.js';
@@ -11,6 +12,7 @@ export const LOCAL_UPLOAD_DIR = path.resolve('uploads');
 
 interface IncomingFile {
   extension: string;
+  mimeType: string;
   isImage: boolean;
   baseName: string;
 }
@@ -24,72 +26,47 @@ export interface StoredFile {
   height: number | null;
 }
 
-/** Cloudinary when configured. In development only, files fall back to the local disk. */
+/** Size of an image as it is displayed, which lets pages reserve the right space for it. */
+function dimensions(buffer: Buffer): Pick<StoredFile, 'width' | 'height'> {
+  try {
+    const { width, height, orientation = 1 } = imageSize(buffer);
+    // Orientations 5 to 8 are photos stored on their side.
+    return orientation >= 5 ? { width: height, height: width } : { width, height };
+  } catch {
+    return { width: null, height: null };
+  }
+}
+
+/** Vercel Blob when configured. In development only, files fall back to the local disk. */
 @Injectable()
 export class StorageService {
-  private readonly useCloudinary: boolean;
-
-  constructor(@Inject(ENV) private readonly env: Env) {
-    this.useCloudinary = Boolean(env.CLOUDINARY_CLOUD_NAME);
-    if (this.useCloudinary) {
-      cloudinary.config({
-        cloud_name: env.CLOUDINARY_CLOUD_NAME,
-        api_key: env.CLOUDINARY_API_KEY,
-        api_secret: env.CLOUDINARY_API_SECRET,
-        secure: true,
-      });
-    }
-  }
+  constructor(@Inject(ENV) private readonly env: Env) {}
 
   async save(buffer: Buffer, file: IncomingFile): Promise<StoredFile> {
-    if (this.useCloudinary) return this.saveToCloudinary(buffer, file);
+    const details = {
+      resourceType: file.isImage ? 'image' : 'raw',
+      ...(file.isImage ? dimensions(buffer) : { width: null, height: null }),
+    };
+    const token = this.env.BLOB_READ_WRITE_TOKEN;
+    if (token) {
+      const name = `portfolio/${file.baseName}-${randomUUID().slice(0, 8)}.${file.extension}`;
+      const { pathname, url } = await put(name, buffer, { access: 'public', contentType: file.mimeType, token });
+      return { provider: StorageProvider.BLOB, publicId: pathname, url, ...details };
+    }
     if (this.env.NODE_ENV === 'production') {
       throw new ServiceUnavailableException('File storage is not configured.');
     }
     const name = `${randomUUID()}.${file.extension}`;
     await mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
     await writeFile(path.join(LOCAL_UPLOAD_DIR, name), buffer);
-    return {
-      provider: StorageProvider.LOCAL,
-      publicId: name,
-      resourceType: file.isImage ? 'image' : 'raw',
-      url: `/api/files/${name}`,
-      width: null,
-      height: null,
-    };
+    return { provider: StorageProvider.LOCAL, publicId: name, url: `/api/files/${name}`, ...details };
   }
 
-  async remove(file: Pick<StoredFile, 'provider' | 'publicId' | 'resourceType'>): Promise<void> {
+  async remove(file: Pick<StoredFile, 'provider' | 'publicId'>): Promise<void> {
     if (file.provider === StorageProvider.LOCAL) {
       await rm(path.join(LOCAL_UPLOAD_DIR, path.basename(file.publicId)), { force: true });
       return;
     }
-    const { result } = await cloudinary.uploader.destroy(file.publicId, {
-      resource_type: file.resourceType,
-      invalidate: true,
-    });
-    if (result !== 'ok' && result !== 'not found') throw new Error(`Cloudinary deletion failed: ${result}`);
-  }
-
-  private async saveToCloudinary(buffer: Buffer, file: IncomingFile): Promise<StoredFile> {
-    const id = `portfolio/${file.baseName}-${randomUUID().slice(0, 8)}`;
-    const resourceType = file.isImage ? 'image' : 'raw';
-    const uploaded = await new Promise<UploadApiResponse>((resolve, reject) => {
-      cloudinary.uploader
-        .upload_stream(
-          // Raw files need the extension in their id to be served with the right type.
-          { public_id: file.isImage ? id : `${id}.${file.extension}`, resource_type: resourceType, overwrite: false },
-          (error, result) => (result ? resolve(result) : reject(new Error(error?.message ?? 'Upload failed'))),
-        )
-        .end(buffer);
-    });
-    return {
-      provider: StorageProvider.CLOUDINARY,
-      publicId: uploaded.public_id,
-      resourceType,
-      url: uploaded.secure_url,
-      width: uploaded.width ?? null,
-      height: uploaded.height ?? null,
-    };
+    await del(file.publicId, { token: this.env.BLOB_READ_WRITE_TOKEN });
   }
 }

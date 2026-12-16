@@ -6,7 +6,7 @@ import { IsEnum } from 'class-validator';
 import type { Response } from 'express';
 import { Public } from '../auth/auth.decorators.js';
 import { MediaPurpose } from '../generated/prisma/client.js';
-import { MAX_PDF_BYTES, MediaService } from './media.service.js';
+import { MAX_FILE_BYTES, MediaService } from './media.service.js';
 import { LOCAL_UPLOAD_DIR } from './storage.service.js';
 
 export class UploadDto {
@@ -31,12 +31,12 @@ export class MediaController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_PDF_BYTES, files: 1, fields: 5 } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_FILE_BYTES, files: 1, fields: 5 } }))
   upload(@Body() dto: UploadDto, @UploadedFile() file?: Express.Multer.File) {
     return this.media.upload(file, dto.purpose);
   }
 
-  /** Serves development uploads. Production files are served by Cloudinary. */
+  /** Serves development uploads. Production files are served by Vercel Blob. */
   @Public()
   @ApiExcludeEndpoint()
   @Get('files/:name')

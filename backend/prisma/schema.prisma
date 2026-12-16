@@ -52,7 +52,7 @@ enum MediaPurpose {
 }
 
 enum StorageProvider {
-  CLOUDINARY
+  BLOB
   LOCAL
 }
 

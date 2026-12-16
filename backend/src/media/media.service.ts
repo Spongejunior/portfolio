@@ -6,9 +6,8 @@ import { MediaPurpose, type Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { StorageService } from './storage.service.js';
 
-const MB = 1024 * 1024;
-export const MAX_IMAGE_BYTES = 5 * MB;
-export const MAX_PDF_BYTES = 10 * MB;
+/** Vercel refuses requests over 4.5 MB, so the limit stays below that. */
+export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 const ORPHAN_AGE_MS = 24 * 60 * 60 * 1000;
 const PDF = 'application/pdf';
 const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
@@ -55,15 +54,18 @@ export class MediaService {
       throw new BadRequestException(`This file type is not supported. Please upload ${RULES[purpose].label}.`);
     }
     const isImage = detected.mime !== PDF;
-    const limit = isImage ? MAX_IMAGE_BYTES : MAX_PDF_BYTES;
-    if (file.size > limit) throw new BadRequestException(`File is too large. The limit is ${limit / MB} MB.`);
 
     runInBackground(this.removeOrphans());
 
     // Multer decodes multipart file names as latin1.
     const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8').slice(0, 200);
     const baseName = slugify(originalName.replace(/\.[^.]*$/, '')) || 'file';
-    const stored = await this.storage.save(file.buffer, { extension: detected.ext, isImage, baseName });
+    const stored = await this.storage.save(file.buffer, {
+      extension: detected.ext,
+      mimeType: detected.mime,
+      isImage,
+      baseName,
+    });
     try {
       return await this.prisma.mediaAsset.create({
         data: { ...stored, mimeType: detected.mime, bytes: file.size, originalName, purpose },

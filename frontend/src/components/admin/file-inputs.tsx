@@ -4,18 +4,18 @@ import { ArrowDown, ArrowUp, FileText, Trash2, Upload } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { FileValue, GalleryValue } from './fields';
 
-const MB = 1024 * 1024;
+/** Must match MAX_FILE_BYTES in the backend. */
+const MAX_MB = 4;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const ACCEPT = {
-  image: { types: IMAGE_TYPES, label: 'JPG, PNG, WebP or AVIF, up to 5 MB' },
-  pdf: { types: ['application/pdf'], label: 'PDF, up to 10 MB' },
-  both: { types: [...IMAGE_TYPES, 'application/pdf'], label: 'Image up to 5 MB, or PDF up to 10 MB' },
+  image: { types: IMAGE_TYPES, label: 'JPG, PNG, WebP or AVIF, up to 4 MB' },
+  pdf: { types: ['application/pdf'], label: 'PDF, up to 4 MB' },
+  both: { types: [...IMAGE_TYPES, 'application/pdf'], label: 'Image or PDF, up to 4 MB' },
 };
 
 function check(file: File, accept: keyof typeof ACCEPT): string | null {
   if (!ACCEPT[accept].types.includes(file.type)) return `${file.name}: choose a ${ACCEPT[accept].label}.`;
-  const limit = file.type === 'application/pdf' ? 10 : 5;
-  return file.size > limit * MB ? `${file.name} is larger than ${limit} MB.` : null;
+  return file.size > MAX_MB * 1024 * 1024 ? `${file.name} is larger than ${MAX_MB} MB.` : null;
 }
 
 const choose = (file: File): FileValue => ({ file, preview: URL.createObjectURL(file) });
