@@ -10,7 +10,7 @@ Push the `PORTFOLIO` folder to a repository. `.env` files are ignored by Git; ch
 
 ## 2. Database (Neon)
 
-Create a project and copy two connection strings: the pooled one for `DATABASE_URL`, and the direct one for `DIRECT_DATABASE_URL`, which migrations use.
+Create a project and copy two connection strings: the pooled one for `DATABASE_URL`, and the direct one for `DIRECT_DATABASE_URL`, which migrations use. If you add Neon through Vercel's Storage tab instead, both connections are set for you and you can skip these two variables.
 
 ## 3. Cloudinary
 
@@ -24,7 +24,7 @@ To use Gmail instead, set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USE
 
 ## 5. Vercel
 
-Import the repository and leave the root directory as the repository root, so Vercel finds `vercel.json`. Add these environment variables before the first deployment:
+Import the repository and leave the root directory as the repository root, so Vercel finds `vercel.json`. The framework preset must be Services. If the root directory is `frontend`, the API is not deployed and every page fails. Add these environment variables before the first deployment:
 
 | Variable | Value |
 |---|---|
