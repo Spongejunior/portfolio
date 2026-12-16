@@ -1,6 +1,6 @@
 # Deployment
 
-Order matters: database, then backend, then frontend. The frontend build reads content from the live backend.
+The website and the API deploy together as one Vercel project with two services, set up in `vercel.json`. `/api/...` goes to `backend` and everything else to `frontend`, on one domain. Vercel Services are in beta.
 
 These steps have not been run against the hosting services yet. Menu names there may differ slightly.
 
@@ -22,24 +22,19 @@ Create an API key. Without your own domain, Resend only delivers to the address 
 
 To use Gmail instead, set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER`, `SMTP_PASSWORD` (an app password) and `MAIL_FROM`. Some free hosts block SMTP.
 
-## 5. Backend (Render web service)
+## 5. Vercel
 
-| Setting | Value |
-|---|---|
-| Root directory | `backend` |
-| Build command | `npm ci --include=dev && npm run build && npm run db:deploy` |
-| Start command | `npm run start:prod` |
-| Health check path | `/api/health` |
+Import the repository and leave the root directory as the repository root, so Vercel finds `vercel.json`. Add these environment variables before the first deployment:
 
 | Variable | Value |
 |---|---|
-| `NODE_ENV` | `production` |
-| `NODE_VERSION` | `24` |
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | From Neon |
-| `FRONTEND_URL` | The website's address, e.g. `https://your-site.vercel.app` (no slash at the end) |
 | `JWT_ACCESS_SECRET`, `REVALIDATE_SECRET` | Two new random values. Do not reuse the local ones. |
 | `CLOUDINARY_*` (three), `RESEND_API_KEY` | From steps 3 and 4 |
-| `TRUST_PROXY_HOPS` | Start with `1`, then see step 8 |
+
+Do not set `BACKEND_URL` or `FRONTEND_INTERNAL_URL`: Vercel fills them in from the bindings in `vercel.json`. `FRONTEND_URL`, `SITE_URL` and `TRUST_PROXY_HOPS` have working defaults on Vercel, as long as its system environment variables are exposed to the project (a project setting).
+
+Production deployments run the database migrations. Preview deployments do not, but they use whichever database their variables point to. Give previews their own Neon branch, or they will edit live content.
 
 Generate each secret with:
 
@@ -49,7 +44,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ## 6. Starting content and admin account
 
-Run this once from your own computer, in `backend`, after `npm run build`. PowerShell:
+Run this once, after the first production deployment has created the tables, from your own computer in `backend` after `npm run build`. PowerShell:
 
 ```
 $env:DATABASE_URL = "<Neon connection string>"
@@ -61,19 +56,7 @@ npm run admin:create
 
 Close that terminal afterwards, so later commands do not touch the live database. To move your local content instead of the starting content, use `pg_dump` and `pg_restore`; local uploads have to be uploaded again.
 
-## 7. Frontend (Vercel)
-
-Set the root directory to `frontend`. Vercel detects Next.js.
-
-| Variable | Value |
-|---|---|
-| `BACKEND_URL` | The backend's address, e.g. `https://your-api.onrender.com` (no `/api`) |
-| `SITE_URL` | The website's address, the same as `FRONTEND_URL` |
-| `REVALIDATE_SECRET` | The same value as in the backend |
-
-If the address Vercel gives you differs from what you entered, correct `FRONTEND_URL` and `SITE_URL` and redeploy both. A mismatch makes sign-in fail with "Request origin is not allowed".
-
-## 8. Check it
+## 7. Check it
 
 1. Open the site, sign in at `/admin`, change some text and confirm the public page changes.
 2. Upload your CV and open it from the home page.
@@ -83,8 +66,9 @@ If the address Vercel gives you differs from what you entered, correct `FRONTEND
 ## Running it
 
 - **Logs:** the backend logs failed sign-ins, email failures and unexpected errors with stack traces. Visitors only see a general message.
-- **Sleeping backends:** on a free plan the API may sleep. Cached public pages keep working, but the first admin visit or contact message can take up to a minute.
-- **Database changes:** edit `prisma/schema.prisma`, run `npm run db:migrate -- --name what_changed` locally, and commit the new migration. The build command applies it.
+- **Uploads:** Vercel accepts requests up to 4.5 MB, so larger files are refused even though the admin allows PDFs up to 10 MB.
+- **Rate limits** are counted separately in each running copy of the API, so they are looser than on a single server.
+- **Database changes:** edit `prisma/schema.prisma`, run `npm run db:migrate -- --name what_changed` locally, and commit the new migration. The next production deployment applies it.
 - **Backups:** check what your Neon plan keeps, and take your own `pg_dump` before large changes.
 
 ## Docker (optional)

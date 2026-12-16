@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { runInBackground } from '../common/background.js';
 import { paginated } from '../common/pagination.dto.js';
 import { EmailStatus, type ContactMessage, type Prisma } from '../generated/prisma/client.js';
 import { MailService } from '../mail/mail.service.js';
@@ -25,7 +26,7 @@ export class ContactService {
     const { name, email, subject, message } = dto;
     const saved = await this.prisma.contactMessage.create({ data: { name, email, subject, message } });
     // The message is already safe in the database, so the visitor does not wait for the email.
-    void this.notify(saved);
+    runInBackground(this.notify(saved));
   }
 
   async list(query: MessageQueryDto) {

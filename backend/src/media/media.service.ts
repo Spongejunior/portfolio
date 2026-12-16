@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { fileTypeFromBuffer } from 'file-type';
+import { runInBackground } from '../common/background.js';
 import { slugify } from '../common/slug.js';
 import { MediaPurpose, type Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -57,7 +58,7 @@ export class MediaService {
     const limit = isImage ? MAX_IMAGE_BYTES : MAX_PDF_BYTES;
     if (file.size > limit) throw new BadRequestException(`File is too large. The limit is ${limit / MB} MB.`);
 
-    void this.removeOrphans();
+    runInBackground(this.removeOrphans());
 
     // Multer decodes multipart file names as latin1.
     const originalName = Buffer.from(file.originalname, 'latin1').toString('utf8').slice(0, 200);

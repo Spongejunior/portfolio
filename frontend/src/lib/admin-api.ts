@@ -1,3 +1,4 @@
+import { announceContentChange } from './content-channel';
 import type { Asset, Page } from './types';
 
 export class ApiError extends Error {
@@ -9,6 +10,8 @@ export class ApiError extends Error {
   }
 }
 
+/** Changes here are not shown on the public site. */
+const PRIVATE_PATHS = /^\/(auth|messages|media)(\/|$)/;
 const REFRESH_PATH = '/api/admin/auth/refresh';
 let refreshing: Promise<boolean> | null = null;
 
@@ -52,6 +55,7 @@ async function send<T>(method: string, path: string, body?: unknown, retry = tru
           : [details?.message ?? 'Something went wrong. Please try again.'].flat().join('. ');
     throw new ApiError(message, response.status);
   }
+  if (method !== 'GET' && !PRIVATE_PATHS.test(path)) announceContentChange();
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 

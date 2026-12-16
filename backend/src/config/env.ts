@@ -46,10 +46,16 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   }
   const production = nodeEnv === 'production';
 
-  const frontendUrls = required('FRONTEND_URL')
+  // On Vercel the website and this API share one address, which Vercel provides for every deployment.
+  const vercelUrls = ['VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL']
+    .map(text)
+    .filter((host) => host !== undefined)
+    .map((host) => `https://${host}`);
+  const configuredUrls = (vercelUrls.length ? (text('FRONTEND_URL') ?? '') : required('FRONTEND_URL'))
     .split(',')
     .map((url) => url.trim().replace(/\/+$/, ''))
     .filter(Boolean);
+  const frontendUrls = [...new Set([...configuredUrls, ...vercelUrls])];
   for (const url of frontendUrls) {
     if (!URL.canParse(url) || new URL(url).origin !== url) {
       errors.push(`FRONTEND_URL must contain origins such as https://example.com (got "${url}")`);
@@ -70,8 +76,12 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     FRONTEND_URLS: frontendUrls,
     JWT_ACCESS_SECRET: required('JWT_ACCESS_SECRET', 32),
     REVALIDATE_SECRET: required('REVALIDATE_SECRET', 32),
-    REVALIDATE_URL: text('REVALIDATE_URL') ?? `${frontendUrls[0] ?? ''}/internal/revalidate`,
-    TRUST_PROXY_HOPS: integer('TRUST_PROXY_HOPS', 0),
+    // FRONTEND_INTERNAL_URL is the service binding in vercel.json.
+    REVALIDATE_URL:
+      text('REVALIDATE_URL') ??
+      `${(text('FRONTEND_INTERNAL_URL') ?? frontendUrls[0] ?? '').replace(/\/+$/, '')}/internal/revalidate`,
+    // Vercel puts exactly one proxy in front of the API.
+    TRUST_PROXY_HOPS: integer('TRUST_PROXY_HOPS', vercelUrls.length ? 1 : 0),
     ENABLE_SWAGGER: text('ENABLE_SWAGGER') ? text('ENABLE_SWAGGER') === 'true' : !production,
     CLOUDINARY_CLOUD_NAME: cloudinary[0],
     CLOUDINARY_API_KEY: cloudinary[1],

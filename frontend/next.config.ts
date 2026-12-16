@@ -1,7 +1,6 @@
 import type { NextConfig } from 'next';
 
 const backend = process.env.BACKEND_URL?.replace(/\/+$/, '');
-if (!backend) throw new Error('BACKEND_URL is not set. See .env.example.');
 
 const development = process.env.NODE_ENV === 'development';
 
@@ -26,7 +25,9 @@ const config: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
   },
   // The browser only ever talks to this origin, which keeps the admin cookies first-party.
+  // On Vercel there is no BACKEND_URL during the build: vercel.json sends /api to the backend instead.
   async rewrites() {
+    if (!backend) return [];
     return [{ source: '/api/:path*', destination: `${backend}/api/:path*` }];
   },
   async headers() {
