@@ -53,19 +53,19 @@ export function Overview() {
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(([label, value, href, note]) => (
           <li key={label}>
-            <Link href={href} className="block h-full rounded-xl border border-line bg-panel p-4 hover:border-accent">
+            <Link href={href} className="block h-full rounded-lg border border-line bg-panel px-4 py-3 hover:border-accent">
               <span className="block text-muted">{label}</span>
-              <span className="mt-1 block text-3xl font-bold">{value}</span>
-              {note && <span className="mt-1 block text-sm text-muted">{note}</span>}
+              <span className="block text-2xl font-bold">{value}</span>
+              {note && <span className="block text-sm text-muted">{note}</span>}
             </Link>
           </li>
         ))}
       </ul>
-      <h2 className="mt-10 mb-3 text-xl font-bold">Recent updates</h2>
+      <h2 className="mt-6 mb-2 text-lg font-bold">Recent updates</h2>
       {data.recentUpdates.length ? (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
           {data.recentUpdates.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+            <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-2.5">
               <Link href={SECTION_OF[item.type] ? `/admin/${SECTION_OF[item.type]}/${item.id}` : '/admin/skills'} className="link min-w-0">
                 {item.title}
               </Link>

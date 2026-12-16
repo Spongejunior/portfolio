@@ -19,7 +19,7 @@ const GROUP_B = cluster(30, 345, 130, 92, 7);
 
 export function HeroPlot() {
   return (
-    <svg viewBox="0 0 500 420" className="h-auto w-full" aria-hidden>
+    <svg viewBox="19 19 462 382" className="h-auto w-full" aria-hidden>
       <g stroke="var(--line)">
         {[60, 120, 180, 240, 300, 360].map((y) => (
           <line key={y} x1="20" x2="480" y1={y} y2={y} />

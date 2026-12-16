@@ -31,7 +31,7 @@ export function LoginForm() {
   });
 
   return (
-    <form onSubmit={submit} noValidate method="post" className="mt-8 space-y-5">
+    <form onSubmit={submit} noValidate method="post" className="mt-5 space-y-4">
       {(['email', 'password'] as const).map((name) => (
         <div key={name}>
           <label htmlFor={name} className="mb-1.5 block font-medium">

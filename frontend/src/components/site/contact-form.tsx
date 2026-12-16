@@ -67,10 +67,10 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <div role="status" className="rounded-xl border border-line bg-panel p-6">
+      <div role="status" className="rounded-lg border border-line bg-panel p-5">
         <p className="text-lg font-semibold">Message sent. Thank you.</p>
         <p className="mt-1 text-muted">A reply will go to the email address you gave.</p>
-        <button type="button" className="btn mt-5" onClick={() => setSent(false)}>
+        <button type="button" className="btn mt-4" onClick={() => setSent(false)}>
           Send another message
         </button>
       </div>
@@ -87,7 +87,7 @@ export function ContactForm() {
     };
     return (
       <div>
-        <label htmlFor={shared.id} className="mb-1.5 block font-medium">
+        <label htmlFor={shared.id} className="mb-1 block text-[0.9375rem] font-medium">
           {label}
         </label>
         {props.rows ? <textarea {...shared} rows={props.rows} className="field" /> : <input {...shared} {...props} className="field" />}
@@ -101,13 +101,13 @@ export function ContactForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-5 rounded-xl border border-line bg-panel p-5 sm:p-7">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate className="space-y-4 rounded-lg border border-line bg-panel p-4 sm:p-5">
+      <div className="grid gap-4 sm:grid-cols-2">
         {control('name', 'Name', { autoComplete: 'name' })}
         {control('email', 'Email', { type: 'email', autoComplete: 'email' })}
       </div>
       {control('subject', 'Subject', {})}
-      {control('message', 'Message', { rows: 6 })}
+      {control('message', 'Message', { rows: 5 })}
       <div className="absolute -left-[9999px]" aria-hidden>
         <label>
           Leave this empty

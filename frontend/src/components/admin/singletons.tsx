@@ -85,13 +85,13 @@ function Singleton({ title, path, groups }: { title: string; path: string; group
     <>
       <PageTitle title={title} />
       {data ? (
-        <div className="rounded-xl border border-line bg-panel p-5 sm:p-7">
+        <div className="rounded-lg border border-line bg-panel p-4 sm:p-5">
           <RecordForm
             groups={groups}
             record={data}
             onSave={async (payload) => {
               const saved = await adminApi.patch<object>(path, payload);
-              feedback.success('Saved. The website is up to date.');
+              feedback.success('Saved.');
               return saved;
             }}
           />
@@ -134,9 +134,9 @@ function PasswordForm() {
   const feedback = useFeedback();
   const [version, setVersion] = useState(0);
   return (
-    <section className="mt-10">
-      <h2 className="mb-4 text-xl font-bold">Change password</h2>
-      <div className="rounded-xl border border-line bg-panel p-5 sm:p-7">
+    <section className="mt-6">
+      <h2 className="mb-2 text-lg font-bold">Change password</h2>
+      <div className="rounded-lg border border-line bg-panel p-4 sm:p-5">
         <RecordForm
           key={version}
           groups={PASSWORD}

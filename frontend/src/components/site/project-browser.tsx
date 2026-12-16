@@ -30,6 +30,7 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
     window.history.replaceState(null, '', params.size ? `?${params}` : window.location.pathname);
   };
 
+  const covers = projects.some((project) => project.thumbnail);
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = projects.filter((project) => {
     if (category && project.category !== category) return false;
@@ -47,15 +48,15 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
 
   return (
     <>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
           {[null, ...CATEGORIES].map((value) => (
             <button
               key={value ?? 'all'}
               type="button"
               aria-pressed={category === value}
               onClick={() => apply(value, search)}
-              className="min-h-10 rounded-lg border border-line bg-panel px-3.5 text-[0.9375rem] font-medium hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+              className="min-h-9 rounded-md border border-line bg-panel px-3 text-sm pointer-coarse:min-h-11 font-medium hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
             >
               {value ? CATEGORY_LABELS[value] : 'All'}
             </button>
@@ -63,7 +64,7 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
         </div>
         <label className="relative block lg:w-64 lg:shrink-0">
           <span className="sr-only">Search projects</span>
-          <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted" aria-hidden />
+          <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" aria-hidden />
           <input
             type="search"
             value={search}
@@ -73,11 +74,11 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
           />
         </label>
       </div>
-      <p className="mt-6 text-muted" role="status">
+      <p className="mt-4 text-sm text-muted" role="status">
         {shown.length === 1 ? '1 project' : `${shown.length} projects`}
       </p>
       {shown.length > 0 ? (
-        <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={`mt-3 grid gap-4 sm:grid-cols-2 ${projects.length > 2 ? 'lg:grid-cols-3' : ''}`}>
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((project, index) => (
               <motion.li
@@ -88,17 +89,17 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
               >
-                <ProjectCard project={project} priority={index < 3} />
+                <ProjectCard project={project} cover={covers} priority={index < 3} />
               </motion.li>
             ))}
           </AnimatePresence>
         </ul>
       ) : (
-        <div className="mt-4 rounded-xl border border-dashed border-line p-10 text-center">
+        <div className="mt-3 rounded-lg border border-dashed border-line p-6 text-center">
           <p className="font-semibold">
             {category && !search ? `No ${CATEGORY_LABELS[category]} projects published yet.` : 'No projects match.'}
           </p>
-          <button type="button" className="btn mt-4" onClick={() => apply(null, '')}>
+          <button type="button" className="btn mt-3" onClick={() => apply(null, '')}>
             Show all projects
           </button>
         </div>

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 // Does not load site content, so the admin still opens if the public settings are broken.
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={body.variable} suppressHydrationWarning>
+    <html lang="en" className={body.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="font-sans">
         <Providers mode="LIGHT" locked={false}>
           <FeedbackProvider>{children}</FeedbackProvider>

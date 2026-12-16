@@ -8,7 +8,7 @@ import { ContactOptions } from '@/components/site/contact-options';
 import { SocialLinks } from '@/components/site/footer';
 import { HeroPlot } from '@/components/site/hero-plot';
 import { ProjectCard } from '@/components/site/project-card';
-import { BulletList, Prose, Section } from '@/components/site/section';
+import { BulletList, Entry, Prose, Section } from '@/components/site/section';
 import {
   getCertifications,
   getEducation,
@@ -38,6 +38,7 @@ export default async function HomePage() {
   ]);
   const featured = projects.filter((project) => project.featured);
   const highlighted = (featured.length ? featured : projects).slice(0, 4);
+  const covers = highlighted.some((project) => project.thumbnail);
   const filledSkills = skills.filter((category) => category.skills.length > 0);
 
   const person = {
@@ -59,15 +60,15 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, '\\u003c') }}
       />
 
-      <section className="shell grid items-center gap-x-14 gap-y-10 py-14 lg:grid-cols-[minmax(0,1fr)_27rem] lg:py-24">
+      <section className="shell grid items-center gap-x-12 py-8 md:grid-cols-[minmax(0,1fr)_16rem] lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-10">
         <div>
-          {settings.heroGreeting && <p className="mb-3 text-lg text-muted">{settings.heroGreeting}</p>}
-          <h1 className="text-5xl leading-[1.05] font-extrabold tracking-tight sm:text-6xl">
+          {settings.heroGreeting && <p className="mb-1 text-muted">{settings.heroGreeting}</p>}
+          <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl sm:leading-tight">
             {settings.heroHeading ?? profile.fullName}
           </h1>
-          <p className="mt-5 max-w-xl text-xl leading-snug font-semibold text-accent">{profile.titles.join(', ')}</p>
-          <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted">{settings.heroText ?? profile.summary}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <p className="mt-1 text-lg leading-snug font-semibold text-accent">{profile.titles.join(', ')}</p>
+          <p className="mt-3 max-w-[68ch] leading-relaxed text-muted">{settings.heroText ?? profile.summary}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link href="/projects" className="btn btn-primary">
               View projects <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -78,73 +79,70 @@ export default async function HomePage() {
             )}
             {profile.whatsapp ? (
               <a href={contactHref(profile)} target="_blank" rel="noreferrer" className="btn">
-                <MessageCircle className="size-4" aria-hidden /> Contact me
-                <span className="sr-only"> on WhatsApp</span>
+                <MessageCircle className="size-4" aria-hidden /> Contact me on WhatsApp
               </a>
             ) : (
               <a href="#contact" className="btn">
                 <Mail className="size-4" aria-hidden /> Contact me
               </a>
             )}
-          </div>
-          <div className="mt-5 -ml-3">
             <SocialLinks profile={profile} />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-md lg:max-w-none">
+        <div className="hidden md:block">
           <HeroPlot />
         </div>
       </section>
 
       <Section id="about" title="About">
-        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
-          <Prose text={profile.about} className="text-lg" />
-          {profile.photo && (
-            <Image
-              src={profile.photo.url}
-              alt={`Portrait of ${profile.fullName}`}
-              width={220}
-              height={275}
-              className="h-auto w-44 rounded-xl border border-line object-cover md:w-55"
-            />
+        <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="flex flex-col gap-5 sm:flex-row">
+            {profile.photo && (
+              <Image
+                src={profile.photo.url}
+                alt={`Portrait of ${profile.fullName}`}
+                width={160}
+                height={200}
+                className="h-50 w-40 shrink-0 rounded-lg border border-line object-cover"
+              />
+            )}
+            <Prose text={profile.about} />
+          </div>
+          {profile.highlights.length > 0 && (
+            <ul className="grid content-start gap-x-8 gap-y-1.5 border-line sm:grid-cols-2 lg:grid-cols-1 lg:border-l lg:pl-6">
+              {profile.highlights.map((item) => (
+                <li key={item} className="font-medium">
+                  {item}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-        {profile.highlights.length > 0 && (
-          <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">
-            {profile.highlights.map((item) => (
-              <li key={item} className="border-t border-line py-3 font-medium">
-                {item}
-              </li>
-            ))}
-          </ul>
-        )}
       </Section>
 
       {filledSkills.length > 0 && (
         <Section id="skills" title="Technical skills">
-          <div className="grid gap-5 sm:grid-cols-2">
+          <ul className="divide-y divide-line">
             {filledSkills.map((category) => {
               const { icon: Icon } = SKILL_ICONS[category.icon ?? ''] ?? SKILL_ICONS.wrench!;
               return (
-                <div key={category.id} className="rounded-xl border border-line bg-panel p-5">
-                  <h3 className="flex items-center gap-2.5 text-lg font-bold">
-                    <Icon className="size-5 shrink-0 text-accent" aria-hidden />
+                <li key={category.id} className="grid gap-x-8 gap-y-2 py-3 first:pt-0 last:pb-0 md:grid-cols-[15rem_minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)]">
+                  <h3 className="flex items-center gap-2.5 self-start font-semibold">
+                    <Icon className="size-4.5 shrink-0 text-accent" aria-hidden />
                     {category.name}
                   </h3>
-                  <ul className="mt-4 flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-1.5">
                     {category.skills.map((skill) => (
-                      <li key={skill.id} className="rounded-md bg-page px-2.5 py-1.5 text-[0.9375rem]">
+                      <li key={skill.id} className="tag">
                         {skill.name}
-                        {skill.proficiency && (
-                          <span className="ml-1.5 text-sm text-muted">{PROFICIENCY_LABELS[skill.proficiency]}</span>
-                        )}
+                        {skill.proficiency && <span className="text-muted"> · {PROFICIENCY_LABELS[skill.proficiency]}</span>}
                       </li>
                     ))}
                   </ul>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </Section>
       )}
 
@@ -153,16 +151,16 @@ export default async function HomePage() {
           id="projects"
           title="Projects"
           intro="Systems and models I have worked on."
-          aside={
+          action={
             <Link href="/projects" className="link inline-flex items-center gap-1.5">
               All projects <ArrowRight className="size-4" aria-hidden />
             </Link>
           }
         >
-          <ul className="grid gap-6 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {highlighted.map((project) => (
               <li key={project.id}>
-                <ProjectCard project={project} />
+                <ProjectCard project={project} cover={covers} />
               </li>
             ))}
           </ul>
@@ -171,26 +169,29 @@ export default async function HomePage() {
 
       {experience.length > 0 && (
         <Section id="experience" title="Experience">
-          <ol className="space-y-10 border-l-2 border-line pl-6 sm:pl-8">
+          <ol>
             {experience.map((item) => (
-              <li key={item.id} className="relative">
-                <span
-                  className="absolute top-1.5 -left-6 size-3.5 -translate-x-[calc(50%+1px)] rounded-full border-2 border-accent bg-page sm:-left-8"
-                  aria-hidden
-                />
-                <p className="text-muted">{formatRange(item.startDate, item.endDate)}</p>
-                <h3 className="mt-1 text-xl font-bold">{item.title}</h3>
-                <p className="mt-1 font-medium">{item.organization}</p>
-                {(item.department || item.location) && (
-                  <p className="text-muted">{[item.department, item.location].filter(Boolean).join(', ')}</p>
-                )}
-                {item.description && <Prose text={item.description} className="mt-3" />}
-                {item.responsibilities.length > 0 && (
-                  <div className="mt-3">
-                    <BulletList items={item.responsibilities} />
-                  </div>
-                )}
-              </li>
+              <Entry
+                key={item.id}
+                when={formatRange(item.startDate, item.endDate)}
+                heading={
+                  <>
+                    <h3 className="text-lg leading-snug font-bold">{item.title}</h3>
+                    <p className="font-medium">{item.organization}</p>
+                    {(item.department || item.location) && (
+                      <p className="text-[0.9375rem] text-muted">{[item.department, item.location].filter(Boolean).join(', ')}</p>
+                    )}
+                  </>
+                }
+                details={
+                  (item.description || item.responsibilities.length > 0) && (
+                    <>
+                      {item.description && <Prose text={item.description} />}
+                      {item.responsibilities.length > 0 && <BulletList items={item.responsibilities} />}
+                    </>
+                  )
+                }
+              />
             ))}
           </ol>
         </Section>
@@ -198,57 +199,75 @@ export default async function HomePage() {
 
       {research.length > 0 && (
         <Section id="research" title="Research">
-          <ul className="divide-y divide-line border-y border-line">
+          <ul>
             {research.map((item) => (
-              <li key={item.id} className="py-6">
-                <p className="text-muted">{[item.role, item.level, item.period].filter(Boolean).join(', ')}</p>
-                <h3 className="mt-1.5 max-w-[60ch] text-lg leading-snug font-bold">{item.title}</h3>
-                {item.description && <Prose text={item.description} className="mt-3" />}
-                {item.responsibilities.length > 0 && (
-                  <div className="mt-3">
-                    <BulletList items={item.responsibilities} />
-                  </div>
-                )}
-                {item.url && (
-                  <a href={item.url} target="_blank" rel="noreferrer" className="link mt-3 inline-flex items-center gap-1.5">
-                    Read more <ExternalLink className="size-4" aria-hidden />
-                  </a>
-                )}
-              </li>
+              <Entry
+                key={item.id}
+                when={item.period}
+                heading={
+                  <>
+                    <h3 className="leading-snug font-bold">{item.title}</h3>
+                    <p className="mt-0.5 text-[0.9375rem] text-muted">{[item.role, item.level].filter(Boolean).join(', ')}</p>
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noreferrer" className="link mt-1 inline-flex items-center gap-1.5">
+                        Read more <ExternalLink className="size-4" aria-hidden />
+                        <span className="sr-only"> about {item.title}</span>
+                      </a>
+                    )}
+                  </>
+                }
+                details={
+                  (item.description || item.responsibilities.length > 0) && (
+                    <>
+                      {item.description && <Prose text={item.description} />}
+                      {item.responsibilities.length > 0 && <BulletList items={item.responsibilities} />}
+                    </>
+                  )
+                }
+              />
             ))}
           </ul>
         </Section>
       )}
 
       {(education.length > 0 || certifications.length > 0) && (
-        <Section id="education" title="Education and certifications">
-          <ul className="space-y-7">
+        <Section id="education" title={education.length > 0 ? 'Education' : 'Certifications'}>
+          <ul>
             {education.map((item) => (
-              <li key={item.id} className="grid gap-x-8 gap-y-1 sm:grid-cols-[7rem_minmax(0,1fr)]">
-                <p className="text-muted">{item.endYear ? `${item.startYear}–${item.endYear}` : `Since ${item.startYear}`}</p>
-                <div>
-                  <h3 className="text-lg leading-snug font-bold">{item.qualification}</h3>
-                  <p className="mt-0.5">{[item.institution, item.location].filter(Boolean).join(', ')}</p>
-                  {item.note && <p className="mt-0.5 text-muted">{item.note}</p>}
-                  {item.description && <Prose text={item.description} className="mt-2" />}
-                </div>
-              </li>
+              <Entry
+                key={item.id}
+                when={item.endYear ? `${item.startYear}–${item.endYear}` : `Since ${item.startYear}`}
+                heading={
+                  <>
+                    <h3 className="leading-snug font-bold">{item.qualification}</h3>
+                    <p className="text-[0.9375rem]">{[item.institution, item.location].filter(Boolean).join(', ')}</p>
+                  </>
+                }
+                details={
+                  (item.note || item.description) && (
+                    <>
+                      {item.note && <p className="text-muted">{item.note}</p>}
+                      {item.description && <Prose text={item.description} />}
+                    </>
+                  )
+                }
+              />
             ))}
           </ul>
           {certifications.length > 0 && (
             <>
-              <h3 className="mt-12 text-xl font-bold">Certifications</h3>
-              <ul className="mt-3 divide-y divide-line border-y border-line">
+              {education.length > 0 && <h3 className="mt-7 mb-2 text-lg font-bold">Certifications</h3>}
+              <ul className="grid gap-x-12 md:grid-cols-2">
                 {certifications.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
-                    <div className="max-w-[52ch]">
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="text-muted">
+                  <li key={item.id} className="flex items-start justify-between gap-4 border-t border-line py-2.5">
+                    <div className="min-w-0">
+                      <p className="leading-snug font-semibold">{item.title}</p>
+                      <p className="text-sm text-muted">
                         {[item.issuer, item.issueDate && formatMonth(item.issueDate)].filter(Boolean).join(', ')}
                       </p>
-                      {item.description && <p className="mt-1 text-muted">{item.description}</p>}
+                      {item.description && <p className="text-sm text-muted">{item.description}</p>}
                     </div>
-                    <div className="flex gap-4">
+                    <div className="flex shrink-0 flex-wrap justify-end gap-x-4 text-[0.9375rem]">
                       {item.asset && (
                         <a href={item.asset.url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5">
                           <FileText className="size-4" aria-hidden /> Certificate
@@ -270,8 +289,11 @@ export default async function HomePage() {
         </Section>
       )}
 
-      <Section id="contact" title="Contact" aside={<ContactOptions profile={profile} />}>
-        <ContactForm />
+      <Section id="contact" title="Contact">
+        <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <ContactOptions profile={profile} />
+          <ContactForm />
+        </div>
       </Section>
     </>
   );

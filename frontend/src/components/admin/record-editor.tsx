@@ -9,6 +9,9 @@ import { RecordForm } from './record-form';
 import { SECTIONS } from './sections';
 import { useLoad } from './use-load';
 
+const DRAFT_NOTE = 'Saved as a draft. Publish it to show it on the website.';
+const isDraft = (record: object) => 'publishState' in record && record.publishState === 'DRAFT';
+
 export function RecordEditor({ section, id }: { section: string; id: string | null }) {
   const config = SECTIONS[section]!;
   const router = useRouter();
@@ -19,18 +22,18 @@ export function RecordEditor({ section, id }: { section: string; id: string | nu
     if (id) {
       const saved = await adminApi.patch<{ id: string }>(`/${section}/${id}`, payload);
       await reload();
-      feedback.success('Saved. The website is up to date.');
+      feedback.success(isDraft(saved) ? DRAFT_NOTE : 'Saved.');
       return saved;
     }
     const created = await adminApi.post<{ id: string }>(`/${section}`, payload);
-    feedback.success('Added.');
+    feedback.success(isDraft(created) ? DRAFT_NOTE : 'Added.');
     router.replace(`/admin/${section}`);
     return created;
   };
 
   return (
     <>
-      <Link href={`/admin/${section}`} className="link mb-4 inline-flex items-center gap-1.5">
+      <Link href={`/admin/${section}`} className="link mb-2 inline-flex items-center gap-1.5">
         <ArrowLeft className="size-4" aria-hidden /> {config.title}
       </Link>
       <PageTitle title={`${id ? 'Edit' : 'Add'} ${config.singular}`}>
@@ -43,7 +46,7 @@ export function RecordEditor({ section, id }: { section: string; id: string | nu
       {id && !data ? (
         <LoadState error={error} retry={reload} />
       ) : (
-        <div className="rounded-xl border border-line bg-panel p-5 sm:p-7">
+        <div className="rounded-lg border border-line bg-panel p-4 sm:p-5">
           <RecordForm
             groups={config.groups}
             record={data ?? (section === 'projects' ? { publishState: 'DRAFT' } : null)}

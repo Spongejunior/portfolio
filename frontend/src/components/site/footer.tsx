@@ -9,7 +9,7 @@ export function SocialLinks({ profile }: { profile: Profile }) {
     { href: `mailto:${profile.email}`, label: 'Email', Icon: Mail },
   ];
   return (
-    <ul className="flex gap-1">
+    <ul className="flex">
       {links.map(
         ({ href, label, Icon }) =>
           href && (
@@ -33,7 +33,7 @@ export function SocialLinks({ profile }: { profile: Profile }) {
 export function SiteFooter({ profile }: { profile: Profile }) {
   return (
     <footer className="border-t border-line">
-      <div className="shell flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-4 py-2 text-sm text-muted">
         <p>
           {profile.fullName}
           {profile.location && `, ${profile.location}`}

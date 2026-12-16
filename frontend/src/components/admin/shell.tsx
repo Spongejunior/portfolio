@@ -46,7 +46,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-5 py-20">
+      <div className="mx-auto max-w-md px-5 py-10">
         <LoadState error={error} retry={reload} />
       </div>
     );
@@ -63,7 +63,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-panel px-4 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-panel px-4 lg:hidden">
         <span className="font-bold">Portfolio admin</span>
         <button type="button" className="grid size-11 place-items-center" aria-expanded={open} aria-controls="admin-nav" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
@@ -71,9 +71,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </header>
       <aside
         id="admin-nav"
-        className={`${open ? 'flex' : 'hidden'} fixed inset-x-0 top-16 bottom-0 z-20 flex-col overflow-y-auto border-r border-line bg-panel p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh`}
+        className={`${open ? 'flex' : 'hidden'} fixed inset-x-0 top-14 bottom-0 z-20 flex-col overflow-y-auto border-r border-line bg-panel p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh`}
       >
-        <p className="mb-5 hidden px-3 pt-2 text-lg font-bold lg:block">Portfolio admin</p>
+        <p className="mb-3 hidden px-3 pt-2 text-lg font-bold lg:block">Portfolio admin</p>
         <nav aria-label="Admin">
           <ul className="space-y-0.5">
             {NAV.map(([href, label, Icon]) => {
@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     href={href}
                     onClick={() => setOpen(false)}
                     aria-current={current ? 'page' : undefined}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-muted hover:bg-page hover:text-ink aria-[current]:bg-page aria-[current]:text-accent"
+                    className="flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-2.5 font-medium text-muted hover:bg-page hover:text-ink aria-[current]:bg-page aria-[current]:text-accent"
                   >
                     <Icon className="size-5" aria-hidden /> {label}
                   </Link>
@@ -98,15 +98,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <span className="min-w-0 truncate text-sm text-muted">{user.email}</span>
             <ThemeToggle />
           </div>
-          <a href="/" target="_blank" className="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-muted hover:bg-page hover:text-ink">
+          <a href="/" target="_blank" className="flex items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-2.5 font-medium text-muted hover:bg-page hover:text-ink">
             <ExternalLink className="size-5" aria-hidden /> View website
           </a>
-          <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-muted hover:bg-page hover:text-ink">
+          <button type="button" onClick={signOut} className="flex w-full items-center gap-3 rounded-md px-3 py-2 pointer-coarse:py-2.5 font-medium text-muted hover:bg-page hover:text-ink">
             <LogOut className="size-5" aria-hidden /> Sign out
           </button>
         </div>
       </aside>
-      <main className="min-w-0 px-4 py-8 sm:px-8 lg:py-10">
+      <main className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
         <div className="mx-auto max-w-5xl">{children}</div>
       </main>
     </div>

@@ -65,7 +65,7 @@ export function RecordList({ section }: { section: string }) {
       </PageTitle>
       <label className="relative mb-4 block max-w-sm">
         <span className="sr-only">Search {config.title.toLowerCase()}</span>
-        <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted" aria-hidden />
+        <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" aria-hidden />
         <input
           type="search"
           className="field pl-9"
@@ -80,24 +80,24 @@ export function RecordList({ section }: { section: string }) {
       {!data || error ? (
         <LoadState error={error} retry={reload} />
       ) : data.data.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-10 text-center text-muted">
+        <p className="rounded-lg border border-dashed border-line p-6 text-center text-muted">
           {search ? 'Nothing matches your search.' : `No ${config.title.toLowerCase()} yet.`}
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-line bg-panel">
+          <div className="overflow-x-auto rounded-lg border border-line bg-panel">
             <table className="w-full text-left">
               <thead className="border-b border-line text-sm text-muted">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th scope="col" className="px-4 py-2 font-medium">
                     Name
                   </th>
                   {config.columns.map(({ label }) => (
-                    <th key={label} scope="col" className="hidden px-4 py-3 font-medium md:table-cell">
+                    <th key={label} scope="col" className="hidden px-4 py-2 font-medium md:table-cell">
                       {label}
                     </th>
                   ))}
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="px-4 py-2">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -108,7 +108,7 @@ export function RecordList({ section }: { section: string }) {
                   const publicUrl = config.publicUrl?.(record as never);
                   return (
                     <tr key={record.id}>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-2">
                         <Link href={`/admin/${section}/${record.id}`} className="font-semibold hover:text-accent">
                           {name}
                         </Link>
@@ -117,11 +117,11 @@ export function RecordList({ section }: { section: string }) {
                         </p>
                       </td>
                       {config.columns.map(({ label, value }) => (
-                        <td key={label} className="hidden px-4 py-3 text-muted md:table-cell">
+                        <td key={label} className="hidden px-4 py-2 text-muted md:table-cell">
                           {value(record as never)}
                         </td>
                       ))}
-                      <td className="px-2 py-2">
+                      <td className="px-2 py-1">
                         <div className="flex justify-end">
                           {publicUrl && (
                             <a href={publicUrl} target="_blank" aria-label={`View ${name} on the website`} className="p-2.5 text-muted hover:text-accent">

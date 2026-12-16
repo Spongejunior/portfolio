@@ -1,9 +1,11 @@
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+const shortMonthYear = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
 export const formatMonth = (iso: string) => monthYear.format(new Date(iso));
 
 export const formatRange = (start: string, end: string | null) =>
-  `${formatMonth(start)} – ${end ? formatMonth(end) : 'Present'}`;
+  `${shortMonthYear.format(new Date(start))} – ${end ? shortMonthYear.format(new Date(end)) : 'Present'}`;
 
 export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, '')}`;
 /** Opens a WhatsApp chat with the owner, with an optional message already typed for the visitor. */

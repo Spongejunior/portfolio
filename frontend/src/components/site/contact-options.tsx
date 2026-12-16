@@ -25,7 +25,7 @@ export function ContactOptions({ profile }: { profile: Profile }) {
   ].filter((option) => option !== null && option !== '' && option !== undefined);
 
   return (
-    <ul className="space-y-1">
+    <ul className="grid content-start gap-x-6 sm:grid-cols-2 lg:grid-cols-1">
       {options.map(({ Icon, label, value, href }) => {
         const content = (
           <>
@@ -43,12 +43,12 @@ export function ContactOptions({ profile }: { profile: Profile }) {
                 href={href}
                 target={href.startsWith('http') ? '_blank' : undefined}
                 rel="noreferrer"
-                className="-mx-3 flex gap-3 rounded-lg px-3 py-2.5 hover:bg-panel"
+                className="-mx-3 flex gap-3 rounded-md px-3 py-2 hover:bg-panel"
               >
                 {content}
               </a>
             ) : (
-              <div className="flex gap-3 py-2.5">{content}</div>
+              <div className="flex gap-3 py-2">{content}</div>
             )}
           </li>
         );

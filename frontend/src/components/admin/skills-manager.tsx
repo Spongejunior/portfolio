@@ -81,7 +81,7 @@ export function SkillsManager() {
       {data.length === 0 && <p className="text-muted">Add a category first, then add skills to it.</p>}
       <div className="space-y-5">
         {data.map((category) => (
-          <section key={category.id} aria-label={category.name} className="rounded-xl border border-line bg-panel">
+          <section key={category.id} aria-label={category.name} className="rounded-lg border border-line bg-panel">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
               <h2 className="text-lg font-bold">{category.name}</h2>
               <div className="flex flex-wrap items-center gap-2">

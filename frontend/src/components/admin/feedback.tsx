@@ -124,7 +124,7 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-line bg-panel p-6 text-ink shadow-2xl"
+      className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-lg border border-line bg-panel p-6 text-ink shadow-2xl"
     >
       {open && (
         <>
@@ -145,7 +145,7 @@ export function LoadState({ error, retry }: { error: string | null; retry: () =>
     );
   }
   return (
-    <div role="alert" className="rounded-xl border border-line bg-panel p-6">
+    <div role="alert" className="rounded-lg border border-line bg-panel p-6">
       <p className="font-semibold text-danger">{error}</p>
       <button type="button" className="btn mt-4" onClick={retry}>
         Try again
@@ -156,8 +156,8 @@ export function LoadState({ error, retry }: { error: string | null; retry: () =>
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-3xl font-bold">{title}</h1>
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-bold">{title}</h1>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </div>
   );

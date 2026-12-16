@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 export default async function ProjectsPage() {
   const projects = await getProjects();
   return (
-    <div className="shell py-14 lg:py-20">
-      <h1 className="text-4xl font-extrabold sm:text-5xl">Projects</h1>
-      <div className="mt-8">
+    <div className="shell py-8 lg:py-10">
+      <h1 className="text-3xl font-bold">Projects</h1>
+      <div className="mt-5">
         <ProjectBrowser projects={projects} />
       </div>
     </div>

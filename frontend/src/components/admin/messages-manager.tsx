@@ -91,7 +91,7 @@ export function MessagesManager() {
         </div>
         <label className="relative block min-w-48 flex-1 sm:max-w-xs">
           <span className="sr-only">Search messages</span>
-          <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted" aria-hidden />
+          <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" aria-hidden />
           <input
             type="search"
             className="field pl-9"
@@ -107,10 +107,10 @@ export function MessagesManager() {
       {!data || error ? (
         <LoadState error={error} retry={reload} />
       ) : data.data.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-10 text-center text-muted">No messages here.</p>
+        <p className="rounded-lg border border-dashed border-line p-6 text-center text-muted">No messages here.</p>
       ) : (
         <>
-          <ul className="divide-y divide-line rounded-xl border border-line bg-panel">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-panel">
             {data.data.map((message) => (
               <li key={message.id}>
                 <button

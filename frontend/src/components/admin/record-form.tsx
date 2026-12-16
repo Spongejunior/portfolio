@@ -186,7 +186,7 @@ export function RecordForm({
   };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-8">
+    <form onSubmit={submit} noValidate className="space-y-6">
       {groups.map((group, index) => (
         <fieldset key={group.title ?? index} className="grid min-w-0 gap-x-5 gap-y-5 sm:grid-cols-2">
           {group.title && <legend className="mb-4 text-lg font-bold">{group.title}</legend>}
